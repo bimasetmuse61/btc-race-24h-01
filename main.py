@@ -102,16 +102,20 @@ class Trend:
         self.peak_close = None
 
     def should_exit(self, close):
-        """True when any exit rule fires on this close."""
+        """True when any exit rule fires on this close.
+
+        Every comparison is exact integer cross-multiplication, so no
+        division truncation can move a threshold by a unit.
+        """
         if self.peak_close is None or self.entry_close is None:
             return False
         if close > self.peak_close:
             self.peak_close = close
-        if close <= self.peak_close * (10000 - TRAIL_BPS) // 10000:
+        if close * 10000 <= self.peak_close * (10000 - TRAIL_BPS):
             return True
-        if close >= self.entry_close * (10000 + TAKE_PROFIT_BPS) // 10000:
+        if close * 10000 >= self.entry_close * (10000 + TAKE_PROFIT_BPS):
             return True
-        if close <= self.entry_close * (10000 - STOP_LOSS_BPS) // 10000:
+        if close * 10000 <= self.entry_close * (10000 - STOP_LOSS_BPS):
             return True
         return self.crossed_down()
 
